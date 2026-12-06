@@ -26,6 +26,30 @@ two-phase 1.0.0 on the same set: **585,405** (lengths 21–22 per cube, 1.9 s).
 - With a 60M cap: 682,016 in ~40 s locally — kept at 35M for wall-clock
   safety margin in the 60 s sandbox (v1 runs ~24 s locally).
 
+## IDA* + pattern-database experiment (2026-12-06, not shipped)
+
+Goal: near-optimal (~17-move) solutions via IDA* guided by pattern-database
+heuristics, with the two-phase solver as fallback. Result: **not viable
+with the PDBs that fit the 60 s budget** — IDA* found no ≤17-move solution
+within 30M nodes/cube on any practice cube, so the two-phase v1 above
+remains the entry.
+
+- Built three PDBs by plain BFS (scan-based, low memory): corner
+  (88,179,840 states, max depth 11, 12 s), 6-edge pattern A (edges 0–5,
+  42,577,920 states, max depth 10, 5 s BFS + 11 s move-table build),
+  6-edge pattern B (edges 6–11, same size/time). Heuristic
+  h = max(corner, edgeA, edgeB) = 8–10 on the practice cubes.
+- The gap to the true optimal (~15–17) is ~6–7 moves; the IDA* tree is
+  far too large (30M nodes/cube exhausted without a ≤17-move solution).
+- Lesson recorded: an early test used only corner + edgeA, whose h=0 does
+  **not** imply the cube is solved (the other 6 edges are unconstrained) —
+  it returned 13–14-move "solutions" that did not solve the cube. The
+  three-PDB version is sound (h=0 ⟺ fully solved) and is what was tested.
+- Symmetry-accelerated PDB generation was explored but not needed: the
+  scan-based BFS is already fast enough (corner 12 s vs 61 s queue-based).
+  The 11 s edge move-table build is the remaining cost driver; it was not
+  optimised since IDA* itself was the blocker.
+
 ## Verification
 
 - Every solution replayed on the scrambled cube by the kit scorer — all
